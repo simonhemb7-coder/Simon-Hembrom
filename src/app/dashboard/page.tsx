@@ -47,7 +47,7 @@ export default async function DashboardPage() {
       <h1 className="font-serif text-3xl font-semibold text-espresso-900">
         Welcome back, {session.name.split(" ")[0]}
       </h1>
-      <p className="mt-1 text-espresso-500">Here's where you left off.</p>
+      <p className="mt-1 text-espresso-500">Here&apos;s where you left off.</p>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
