@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --color-ivory-50: #fefdfb;
+  --color-ivory-100: #fbf7ee;
+  --color-ivory-200: #f5ecd8;
+
+  --color-gold-100: #f3e3b0;
+  --color-gold-300: #e0bf5f;
+  --color-gold-500: #c9a227;
+  --color-gold-600: #a9841c;
+  --color-gold-700: #8a6a16;
+
+  --color-espresso-50: #f6f1ec;
+  --color-espresso-100: #e7dccd;
+  --color-espresso-300: #a9846a;
+  --color-espresso-500: #6b4a35;
+  --color-espresso-700: #43301f;
+  --color-espresso-800: #2f2115;
+  --color-espresso-900: #1e150d;
+
+  --color-success: #2f6f4e;
+  --color-danger: #a3372c;
+}
+
+@theme inline {
+  --color-ivory-50: var(--color-ivory-50);
+  --color-ivory-100: var(--color-ivory-100);
+  --color-ivory-200: var(--color-ivory-200);
+
+  --color-gold-100: var(--color-gold-100);
+  --color-gold-300: var(--color-gold-300);
+  --color-gold-500: var(--color-gold-500);
+  --color-gold-600: var(--color-gold-600);
+  --color-gold-700: var(--color-gold-700);
+
+  --color-espresso-50: var(--color-espresso-50);
+  --color-espresso-100: var(--color-espresso-100);
+  --color-espresso-300: var(--color-espresso-300);
+  --color-espresso-500: var(--color-espresso-500);
+  --color-espresso-700: var(--color-espresso-700);
+  --color-espresso-800: var(--color-espresso-800);
+  --color-espresso-900: var(--color-espresso-900);
+
+  --color-success: var(--color-success);
+  --color-danger: var(--color-danger);
+
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--color-ivory-50);
+  color: var(--color-espresso-900);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+::selection {
+  background: var(--color-gold-300);
+  color: var(--color-espresso-900);
+}

@@ -1,0 +1,270 @@
+// Prisma schema for the Digital University LMS.
+// Uses SQLite for zero-config local dev; swapping `provider` to "postgresql"
+// and pointing DATABASE_URL at Postgres/Supabase requires no model changes.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum EnrollmentSource {
+  PURCHASE
+  FREE
+  BUNDLE
+}
+
+enum OrderStatus {
+  CREATED
+  PAID
+  FAILED
+}
+
+enum PaymentMethod {
+  CARD
+  UPI
+  NETBANKING
+  WALLET
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STUDENT)
+  bio          String?
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  coursesTaught  Course[]        @relation("InstructorCourses")
+  enrollments    Enrollment[]
+  lessonProgress LessonProgress[]
+  quizAttempts   QuizAttempt[]
+  reviews        Review[]
+  certificates   Certificate[]
+  orders         Order[]
+}
+
+model Category {
+  id      String   @id @default(cuid())
+  name    String   @unique
+  slug    String   @unique
+  courses Course[]
+}
+
+model Course {
+  id            String     @id @default(cuid())
+  title         String
+  slug          String     @unique
+  description   String
+  thumbnailUrl  String?
+  priceInPaise  Int        @default(0)
+  isFree        Boolean    @default(false)
+  isBundle      Boolean    @default(false)
+  difficulty    Difficulty @default(BEGINNER)
+  published     Boolean    @default(false)
+  featured      Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  instructorId String
+  instructor   User   @relation("InstructorCourses", fields: [instructorId], references: [id])
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  modules      Module[]
+  enrollments  Enrollment[]
+  reviews      Review[]
+  certificates Certificate[]
+  orderItems   OrderItem[]
+
+  // Courses included when this course is a bundle.
+  bundleItems Course[] @relation("BundleContents")
+  bundledIn   Course[] @relation("BundleContents")
+
+  @@index([categoryId])
+  @@index([instructorId])
+}
+
+model Module {
+  id       String @id @default(cuid())
+  title    String
+  order    Int
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  lessons Lesson[]
+  quiz    Quiz?
+
+  @@index([courseId])
+}
+
+model Lesson {
+  id          String  @id @default(cuid())
+  title       String
+  content     String
+  videoUrl    String?
+  durationMin Int     @default(5)
+  order       Int
+
+  moduleId String
+  module   Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  progress LessonProgress[]
+
+  @@index([moduleId])
+}
+
+model Quiz {
+  id        String @id @default(cuid())
+  title     String
+  passScore Int    @default(70)
+
+  moduleId String @unique
+  module   Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  questions Question[]
+  attempts  QuizAttempt[]
+}
+
+model Question {
+  id    String @id @default(cuid())
+  text  String
+  order Int
+
+  quizId String
+  quiz   Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  choices Choice[]
+
+  @@index([quizId])
+}
+
+model Choice {
+  id        String  @id @default(cuid())
+  text      String
+  isCorrect Boolean @default(false)
+  order     Int
+
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+model Enrollment {
+  id          String           @id @default(cuid())
+  studentId   String
+  student     User             @relation(fields: [studentId], references: [id])
+  courseId    String
+  course      Course           @relation(fields: [courseId], references: [id])
+  source      EnrollmentSource @default(PURCHASE)
+  enrolledAt  DateTime         @default(now())
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+}
+
+model LessonProgress {
+  id          String    @id @default(cuid())
+  studentId   String
+  student     User      @relation(fields: [studentId], references: [id])
+  lessonId    String
+  lesson      Lesson    @relation(fields: [lessonId], references: [id])
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+
+  @@unique([studentId, lessonId])
+  @@index([lessonId])
+}
+
+model QuizAttempt {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     User     @relation(fields: [studentId], references: [id])
+  quizId      String
+  quiz        Quiz     @relation(fields: [quizId], references: [id])
+  score       Int
+  passed      Boolean
+  answersJson String
+  attemptedAt DateTime @default(now())
+
+  @@index([quizId])
+  @@index([studentId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  studentId String
+  student   User     @relation(fields: [studentId], references: [id])
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id])
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+}
+
+model Certificate {
+  id              String   @id @default(cuid())
+  studentId       String
+  student         User     @relation(fields: [studentId], references: [id])
+  courseId        String
+  course          Course   @relation(fields: [courseId], references: [id])
+  certificateCode String   @unique
+  issuedAt        DateTime @default(now())
+
+  @@unique([studentId, courseId])
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  subtotalPaise   Int
+  gstPaise        Int
+  totalPaise      Int
+  status          OrderStatus   @default(CREATED)
+  paymentMethod   PaymentMethod?
+  gatewayOrderId  String?
+  gatewayPaymentId String?
+  gatewaySignature String?
+  failureReason   String?
+  createdAt       DateTime      @default(now())
+  paidAt          DateTime?
+
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([gatewayOrderId])
+}
+
+model OrderItem {
+  id            String @id @default(cuid())
+  orderId       String
+  order         Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courseId      String
+  course        Course @relation(fields: [courseId], references: [id])
+  unitPriceInPaise Int
+
+  @@index([orderId])
+}
