@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --color-ivory: #faf7f0;
+  --color-ivory-dim: #f2ecdf;
+  --color-gold: #c9a227;
+  --color-gold-light: #e4c766;
+  --color-espresso: #2e2318;
+  --color-espresso-soft: #4a3826;
+  --color-ink: #1c1712;
+}
+
+@theme inline {
+  --color-ivory: var(--color-ivory);
+  --color-ivory-dim: var(--color-ivory-dim);
+  --color-gold: var(--color-gold);
+  --color-gold-light: var(--color-gold-light);
+  --color-espresso: var(--color-espresso);
+  --color-espresso-soft: var(--color-espresso-soft);
+  --color-ink: var(--color-ink);
+  --font-serif-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans-body);
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-serif-display);
+}
+
+.filigree-border {
+  border-image: linear-gradient(90deg, transparent, var(--color-gold), transparent) 1;
+}
+
+::selection {
+  background: var(--color-gold-light);
+  color: var(--color-espresso);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-toast-in {
+  animation: toast-in 0.2s ease-out;
+}
