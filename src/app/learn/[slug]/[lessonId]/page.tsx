@@ -86,7 +86,7 @@ export default async function LessonPage({ params }: PageProps) {
       </article>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <MarkCompleteButton lessonId={lesson.id} completed={lessonCompleted} courseSlug={slug} />
+        <MarkCompleteButton lessonId={lesson.id} completed={lessonCompleted} />
 
         {currentModule.quiz && allLessonsInModuleDone && (
           <Link

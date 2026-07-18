@@ -8,11 +8,9 @@ import { useToast } from "@/components/providers/ToastProvider";
 export function MarkCompleteButton({
   lessonId,
   completed,
-  courseSlug,
 }: {
   lessonId: string;
   completed: boolean;
-  courseSlug: string;
 }) {
   const [loading, setLoading] = useState(false);
   const toast = useToast();
